@@ -1,0 +1,111 @@
+-- SCRIPT ROBLOX : ENVOI DE LIEN AU SERVEUR
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local TweenService = game:GetService("TweenService")
+
+-- Créer le RemoteEvent si inexistant
+local remote = ReplicatedStorage:FindFirstChild("SendServerLink")
+if not remote then
+    remote = Instance.new("RemoteEvent")
+    remote.Name = "SendServerLink"
+    remote.Parent = ReplicatedStorage
+end
+
+-- Fonction pour créer UI côté client
+local function createUI(player)
+    local playerGui = player:WaitForChild("PlayerGui")
+    
+    -- ScreenGui
+    local gui = Instance.new("ScreenGui")
+    gui.Name = "ServerLinkGui"
+    gui.ResetOnSpawn = false
+    gui.Parent = playerGui
+
+    -- Main Frame
+    local frame = Instance.new("Frame")
+    frame.Size = UDim2.new(0.4,0,0.3,0)
+    frame.Position = UDim2.new(0.3,0,0.35,0)
+    frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+    frame.BorderSizePixel = 0
+    frame.Parent = gui
+    Instance.new("UICorner", frame).CornerRadius = UDim.new(0,20)
+
+    -- Title
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1,0,0.3,0)
+    title.BackgroundTransparency = 1
+    title.Text = "Put your server link"
+    title.TextColor3 = Color3.new(1,1,1)
+    title.TextScaled = true
+    title.Font = Enum.Font.GothamBold
+    title.Parent = frame
+
+    -- TextBox
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(0.9,0,0.25,0)
+    box.Position = UDim2.new(0.05,0,0.4,0)
+    box.PlaceholderText = "Paste your server link..."
+    box.TextScaled = true
+    box.Font = Enum.Font.Gotham
+    box.BackgroundColor3 = Color3.fromRGB(40,40,40)
+    box.TextColor3 = Color3.new(1,1,1)
+    box.Parent = frame
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0,12)
+
+    -- Submit Button
+    local button = Instance.new("TextButton")
+    button.Size = UDim2.new(0.5,0,0.2,0)
+    button.Position = UDim2.new(0.25,0,0.72,0)
+    button.Text = "Submit"
+    button.TextScaled = true
+    button.Font = Enum.Font.GothamBold
+    button.BackgroundColor3 = Color3.fromRGB(0,170,255)
+    button.TextColor3 = Color3.new(1,1,1)
+    button.Parent = frame
+    Instance.new("UICorner", button).CornerRadius = UDim.new(0,12)
+
+    -- Loading Frame
+    local loadingFrame = Instance.new("Frame")
+    loadingFrame.Size = UDim2.new(1,0,1,0)
+    loadingFrame.BackgroundColor3 = Color3.new(0,0,0)
+    loadingFrame.Visible = false
+    loadingFrame.Parent = gui
+
+    local loadingText = Instance.new("TextLabel")
+    loadingText.Size = UDim2.new(1,0,0.2,0)
+    loadingText.Position = UDim2.new(0,0,0.4,0)
+    loadingText.BackgroundTransparency = 1
+    loadingText.Text = "Loading..."
+    loadingText.TextScaled = true
+    loadingText.Font = Enum.Font.GothamBold
+    loadingText.TextColor3 = Color3.new(1,1,1)
+    loadingText.Parent = loadingFrame
+
+    -- Bouton clique
+    button.MouseButton1Click:Connect(function()
+        if box.Text == "" then return end
+
+        frame.Visible = false
+        loadingFrame.Visible = true
+
+        task.spawn(function()
+            while loadingFrame.Visible do
+                loadingText.Text = "Loading."
+                task.wait(0.4)
+                loadingText.Text = "Loading.."
+                task.wait(0.4)
+                loadingText.Text = "Loading..."
+                task.wait(0.4)
+            end
+        end)
+
+        remote:FireServer(box.Text)
+        task.wait(3)
+        loadingFrame.Visible = false
+        frame.Visible = true
+        box.Text = ""
+    end)
+end
+
+-- Créer l’UI pour chaque joueur
+Players.PlayerAdded:Connect(createUI)
